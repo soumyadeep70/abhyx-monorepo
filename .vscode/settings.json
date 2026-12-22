@@ -1,10 +1,29 @@
 {
   "workbench.startupEditor": "none",
   "workbench.editor.enablePreview": false,
-
   "editor.formatOnSave": true,
   "editor.linkedEditing": true,
   "editor.stickyScroll.enabled": true,
   "files.insertFinalNewline": true,
   "files.eol": "\n",
+  // Golang
+  "go.toolsManagement.autoUpdate": false,
+  "go.toolsManagement.checkForUpdates": "off",
+  "go.lintOnSave": "package",
+  "go.testFlags": [
+    "-race",
+    "-count=1"
+  ],
+  "gopls": {
+    "ui.semanticTokens": true,
+    "ui.completion.usePlaceholders": true,
+    "ui.diagnostic.staticcheck": true
+  },
+  "[go]": {
+    "editor.defaultFormatter": "golang.go",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  }
 }

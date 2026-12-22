@@ -1,0 +1,156 @@
+[env]
+_.file = ".env"
+
+# ---- local development --------------------------------------------------
+
+[tasks.dev]
+description = "Run the API development server"
+run = "go run ./cmd/api"
+
+[tasks.mock-ai]
+description = "Run the mock AI service"
+run = "go run ./cmd/mockai"
+env = { PORT = "9000" }
+
+# ---- database -----------------------------------------------------------
+
+[tasks.migrate]
+description = "Apply database migrations"
+run = "go run ./cmd/migrate up"
+outputs = []
+
+[tasks.migrate-status]
+description = "Show database migration status"
+run = "go run ./cmd/migrate status"
+outputs = []
+
+[tasks.seed]
+description = "Seed the database"
+run = "go run ./cmd/migrate seed"
+outputs = []
+
+[tasks.create-admin]
+description = "Create an administrator account"
+run = "go run ./cmd/create-admin"
+outputs = []
+
+# ---- quality gates ------------------------------------------------------
+
+[tasks.fmt]
+description = "Check Go formatting"
+run = '''
+files="$(gofmt -s -l .)"
+if [ -n "$files" ]; then
+    printf '%s\n' "$files"
+    echo "gofmt: files above need formatting (run: gofmt -s -w .)"
+    exit 1
+fi
+'''
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+]
+outputs = []
+
+[tasks.vet]
+description = "Run go vet"
+run = "go vet ./..."
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+]
+outputs = []
+
+[tasks.lint]
+description = "Run golangci-lint"
+run = "golangci-lint run"
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+  ".golangci.yml",
+]
+outputs = []
+
+[tasks.test]
+description = "Run Go tests"
+run = "go test ./..."
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+]
+outputs = []
+
+[tasks.test-race]
+description = "Run Go tests with the race detector"
+run = "go test -race ./..."
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+]
+outputs = []
+
+[tasks.test-integration]
+description = "Run integration tests against PostgreSQL"
+run = "go test -race -count=1 ./internal/app/..."
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+]
+outputs = []
+
+# ---- aggregate quality gate --------------------------------------------
+
+[tasks.check]
+description = "Run formatting, vetting and unit tests"
+depends = ["fmt", "vet", "test"]
+
+# ---- build & ship -------------------------------------------------------
+
+[tasks.build]
+description = "Build API, migration and admin binaries"
+run = 'go build -trimpath -ldflags="-s -w" -o bin/ ./cmd/api ./cmd/migrate ./cmd/create-admin'
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+]
+outputs = ["bin"]
+depends = ["check"]
+
+[tasks.docker]
+description = "Build the API Docker image"
+run = "docker build -t abhyx-api ."
+sources = [
+  "cmd/**/*",
+  "internal/**/*",
+  "db/**/*",
+  "go.mod",
+  "go.sum",
+  "Dockerfile",
+]
+outputs = []
+
+[tasks.tidy]
+description = "Run go mod tidy"
+run = "go mod tidy"
+outputs = []
