@@ -1,6 +1,7 @@
 package validate
 
 import (
+	"errors"
 	"net/url"
 	"testing"
 
@@ -42,8 +43,8 @@ func TestCollectorShapeMatchesZodFlatten(t *testing.T) {
 	c.UUID("question_id", "nope")
 	c.StringLen("name", "", 1, 10)
 	err := c.Err()
-	ve, ok := err.(*apperr.ValidationError)
-	if !ok {
+	var ve *apperr.ValidationError
+	if !errors.As(err, &ve) {
 		t.Fatalf("want ValidationError, got %T", err)
 	}
 	if ve.FormErrors == nil || len(ve.FieldErrors["question_id"]) != 1 || len(ve.FieldErrors["name"]) != 1 {
@@ -62,7 +63,11 @@ func TestQueryHelpers(t *testing.T) {
 	}
 	c.QueryInt(q, "page", 1, 1, 1<<30)
 	c.QueryEnum(q, "type", "aptitude", "coding")
-	ve := c.Err().(*apperr.ValidationError)
+	err := c.Err()
+	var ve *apperr.ValidationError
+	if !errors.As(err, &ve) {
+		t.Fatalf("want ValidationError, got %T", err)
+	}
 	if len(ve.FieldErrors["page"]) == 0 || len(ve.FieldErrors["type"]) == 0 {
 		t.Fatalf("expected page and type errors: %+v", ve)
 	}

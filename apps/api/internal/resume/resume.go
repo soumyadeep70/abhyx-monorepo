@@ -192,6 +192,7 @@ func NewHandler(s *Service, maxBytes int64) *Handler { return &Handler{s, maxByt
 func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) error {
 	// Cap the whole request a little above the file limit to leave room for multipart overhead.
 	r.Body = http.MaxBytesReader(w, r.Body, h.maxBytes+(1<<20))
+	// #nosec G120 -- Request body is bounded by MaxBytesReader above.
 	if err := r.ParseMultipartForm(1 << 20); err != nil {
 		var mbe *http.MaxBytesError
 		if errors.As(err, &mbe) {
@@ -199,13 +200,19 @@ func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) error {
 		}
 		return apperr.BadRequest("No file uploaded (expected multipart field \"resume\")")
 	}
-	defer r.MultipartForm.RemoveAll()
+	if r.MultipartForm != nil {
+		defer func() {
+			_ = r.MultipartForm.RemoveAll()
+		}()
+	}
 
 	file, hdr, err := r.FormFile("resume")
 	if err != nil {
 		return apperr.BadRequest("No file uploaded (expected multipart field \"resume\")")
 	}
-	defer file.Close()
+	defer func() {
+		_ = file.Close()
+	}()
 	if hdr.Header.Get("Content-Type") != "application/pdf" {
 		return apperr.New(http.StatusUnsupportedMediaType, "Only PDF files are accepted")
 	}

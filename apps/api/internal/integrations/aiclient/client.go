@@ -50,7 +50,9 @@ func (c *Client) post(ctx context.Context, path string, in, out any) error {
 		c.log.Error("AI service call failed", "err", err, "path", path)
 		return apperr.BadGateway(fmt.Sprintf("AI service call to %s failed", path)).WithCause(err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		c.log.Error("AI service call failed", "status", resp.StatusCode, "path", path)

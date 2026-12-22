@@ -275,11 +275,11 @@ func (n noListingFS) Open(name string) (http.File, error) {
 	}
 	st, err := f.Stat()
 	if err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, err
 	}
 	if st.IsDir() {
-		f.Close()
+		_ = f.Close()
 		return nil, os.ErrNotExist
 	}
 	return f, nil

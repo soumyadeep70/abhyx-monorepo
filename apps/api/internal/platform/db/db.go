@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -56,9 +57,10 @@ func Open(ctx context.Context, o Options) (*Pool, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse DATABASE_URL: %w", err)
 	}
-	if o.MaxConns > 0 {
-		cfg.MaxConns = int32(o.MaxConns)
+	if o.MaxConns < 0 || int64(o.MaxConns) > math.MaxInt32 {
+		return nil, fmt.Errorf("max connections out of int32 range: %d", o.MaxConns)
 	}
+	cfg.MaxConns = int32(o.MaxConns)
 	cfg.MaxConnIdleTime = 30 * time.Second
 	cfg.ConnConfig.ConnectTimeout = 10 * time.Second
 	if o.InsecureSkipTLSVerify {

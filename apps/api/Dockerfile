@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-ARG GO_VERSION=1.22
+ARG GO_VERSION=1.27
 
 # --- build static binaries ---
 FROM golang:${GO_VERSION}-bookworm AS build
@@ -10,8 +10,8 @@ COPY . .
 # `go mod tidy` is a no-op once go.sum is committed; it creates it on the first build.
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go mod tidy \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/api ./cmd/migrate ./cmd/create-admin \
- && mkdir -p /out/uploads/resumes
+    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/api ./cmd/migrate ./cmd/create-admin \
+    && mkdir -p /out/uploads/resumes
 
 # --- runtime: no shell, no package manager, non-root ---
 FROM gcr.io/distroless/static-debian12:nonroot AS runtime

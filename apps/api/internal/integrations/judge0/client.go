@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -130,7 +129,9 @@ func (c *Client) do(ctx context.Context, method, path string, body any) ([]byte,
 	if err != nil {
 		return nil, apperr.BadGateway("Judge0 request failed").WithCause(err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		var up any
@@ -207,5 +208,5 @@ func (c *Client) PollUntilDone(ctx context.Context, token string) (*Result, erro
 		case <-time.After(c.pollInterval):
 		}
 	}
-	return nil, apperr.BadGateway(fmt.Sprintf("Judge0 submission timed out waiting for a result"))
+	return nil, apperr.BadGateway("Judge0 submission timed out waiting for a result")
 }

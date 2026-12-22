@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"compress/gzip"
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -16,7 +17,12 @@ import (
 )
 
 func do(h http.Handler, method, path string, hdr map[string]string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(method, path, nil)
+	req := httptest.NewRequestWithContext(
+		context.Background(),
+		method,
+		path,
+		nil,
+	)
 	for k, v := range hdr {
 		req.Header.Set(k, v)
 	}
@@ -75,7 +81,12 @@ func (r *reqBody) Validate() error {
 
 func TestDecodeJSON(t *testing.T) {
 	decode := func(body, ct string) error {
-		req := httptest.NewRequest("POST", "/", strings.NewReader(body))
+		req := httptest.NewRequestWithContext(
+			context.Background(),
+			http.MethodPost,
+			"/",
+			strings.NewReader(body),
+		)
 		if ct != "" {
 			req.Header.Set("Content-Type", ct)
 		}
@@ -120,7 +131,12 @@ func TestRateLimiterFixedWindow(t *testing.T) {
 }
 
 func TestClientIP(t *testing.T) {
-	req := httptest.NewRequest("GET", "/", nil)
+	req := httptest.NewRequestWithContext(
+		context.Background(),
+		http.MethodGet,
+		"/",
+		nil,
+	)
 	req.RemoteAddr = "10.0.0.9:1234"
 	req.Header.Set("X-Forwarded-For", "6.6.6.6, 203.0.113.7")
 	if ip := ClientIP(req, 1); ip != "203.0.113.7" {

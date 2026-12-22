@@ -183,7 +183,12 @@ func TestMiddleware(t *testing.T) {
 		_, _ = w.Write([]byte(p.ID))
 	})
 	call := func(a Authenticator, hdr string, mws ...httpx.Middleware) *httptest.ResponseRecorder {
-		req := httptest.NewRequest("GET", "/users/u1", nil)
+		req := httptest.NewRequestWithContext(
+			context.Background(),
+			http.MethodGet,
+			"/users/u1",
+			nil,
+		)
 		req.SetPathValue("userId", "u1")
 		if hdr != "" {
 			req.Header.Set("Authorization", hdr)

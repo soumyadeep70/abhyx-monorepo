@@ -40,7 +40,7 @@ func (l Local) Save(name string, data []byte) (string, error) {
 		return "", err
 	}
 	safe := fmt.Sprintf("%s-%s", uuid.NewString(), unsafeName.ReplaceAllString(path.Base(name), "_"))
-	if err := os.WriteFile(filepath.Join(l.dir(), safe), data, 0o640); err != nil {
+	if err := os.WriteFile(filepath.Join(l.dir(), safe), data, 0o600); err != nil {
 		return "", err
 	}
 	return "/uploads/" + l.Subdir + "/" + safe, nil

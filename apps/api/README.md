@@ -1,6 +1,6 @@
 # Abhyx API (`apps/api`)
 
-REST API for the Abhyx placement-preparation platform: Go 1.22, PostgreSQL 16, no ORM.
+REST API for the Abhyx placement-preparation platform: Go 1.27, PostgreSQL 16, no ORM.
 It lives in the Abhyx monorepo as the moon project **`api`** (`apps/api`) and is a self-contained Go module
 (`github.com/abhyx/abhyx/apps/api`) with no code shared with other projects.
 

@@ -5,10 +5,12 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+	"time"
 )
 
 func writeJSON(w http.ResponseWriter, v any) {
@@ -89,9 +91,20 @@ func main() {
 	mux.HandleFunc("POST /company/intelligence", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, map[string]any{"recent_patterns": []string{}, "commonly_asked_topics": []string{}, "interview_tips": []string{}, "sources": []string{}})
 	})
+
 	addr := ":" + envOr("PORT", "9000")
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
 	log.Println("mock AI service listening on", addr)
-	log.Fatal(http.ListenAndServe(addr, mux))
+	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal(err)
+	}
 }
 
 func envOr(k, d string) string {

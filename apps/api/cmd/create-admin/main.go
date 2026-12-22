@@ -49,6 +49,7 @@ func run(email, password, name string) error {
 	defer pool.Close()
 
 	log := logging.New(config.AppEnv(), "", nil)
+	// #nosec G101 -- This command never creates or validates sessions.
 	svc := auth.NewService(pool, log, auth.Options{Secret: "unused-by-this-command", SessionTTL: time.Hour, UpdateAge: time.Hour, BcryptCost: cost})
 	id, created, err := svc.EnsureAdmin(ctx, email, password, name)
 	if err != nil {
