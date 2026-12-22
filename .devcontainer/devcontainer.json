@@ -1,0 +1,17 @@
+{
+  "name": "abhyx",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-containers",
+        "tombi-toml.tombi",
+        "golang.go"
+      ]
+    }
+  },
+  "postCreateCommand": "mise --version"
+}

@@ -1,0 +1,10 @@
+{
+  "workbench.startupEditor": "none",
+  "workbench.editor.enablePreview": false,
+
+  "editor.formatOnSave": true,
+  "editor.linkedEditing": true,
+  "editor.stickyScroll.enabled": true,
+  "files.insertFinalNewline": true,
+  "files.eol": "\n",
+}
