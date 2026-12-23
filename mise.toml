@@ -3,6 +3,9 @@ monorepo_root = true
 [monorepo]
 config_roots = ["apps/*"]
 
+[env]
+CGO_ENABLED = 1
+
 [tools]
 go = "1.27"
 "go:golang.org/x/tools/gopls" = "latest"
