@@ -1,14 +1,25 @@
 {
   "workbench.startupEditor": "none",
   "workbench.editor.enablePreview": false,
-  "editor.formatOnSave": true,
   "editor.linkedEditing": true,
   "editor.stickyScroll.enabled": true,
   "files.insertFinalNewline": true,
   "files.eol": "\n",
+  // Default formatters
+  "editor.formatOnSave": true,
+  "[javascript][javascriptreact][typescript][typescriptreact][css][html]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.oxc": "always"
+    }
+  },
+  "[go]": {
+    "editor.defaultFormatter": "golang.go"
+  },
   // Golang
   "go.toolsManagement.autoUpdate": false,
   "go.toolsManagement.checkForUpdates": "off",
+  "go.formatTool": "default",
   "go.lintOnSave": "package",
   "go.testFlags": [
     "-race",
@@ -19,11 +30,24 @@
     "ui.completion.usePlaceholders": true,
     "ui.diagnostic.staticcheck": true
   },
-  "[go]": {
-    "editor.defaultFormatter": "golang.go",
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": "explicit"
-    }
-  }
+  // JS/TS
+  "oxc.enable": true,
+  "oxc.configPath": "./apps/web/oxlint.config.ts",
+  "oxc.tsConfigPath": "./apps/web/tsconfig.json",
+  "oxc.path.oxfmt": "./apps/web/node_modules/.bin/oxfmt",
+  "oxc.path.oxlint": "./apps/web/node_modules/.bin/oxlint",
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./apps/web/node_modules/tsrs/tsdk",
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  "editor.quickSuggestions": {
+    "strings": "on"
+  },
+  "tailwindCSS.classFunctions": [
+    "clsx"
+  ],
+  "css.lint.unknownAtRules": "ignore",
+  "errorLens.enabledDiagnosticLevels": [
+    "error",
+    "warning"
+  ]
 }

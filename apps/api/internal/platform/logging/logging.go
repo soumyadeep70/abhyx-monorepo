@@ -6,22 +6,32 @@ import (
 	"log/slog"
 	"os"
 	"strings"
+	"time"
+
+	"github.com/lmittmann/tint"
 )
 
 var redacted = map[string]struct{}{
-	"password": {}, "password_hash": {}, "token": {}, "authorization": {},
-	"access_token": {}, "refresh_token": {}, "secret": {},
+	"password":      {},
+	"password_hash": {},
+	"token":         {},
+	"authorization": {},
+	"access_token":  {},
+	"refresh_token": {},
+	"secret":        {},
 }
 
-// New returns a JSON logger in production and a readable text logger otherwise.
+// New returns a JSON logger in production and a colorful text logger otherwise.
 func New(env, level string, w io.Writer) *slog.Logger {
 	if w == nil {
 		w = os.Stdout
 	}
+
 	lvl := slog.LevelDebug
 	if env == "production" {
 		lvl = slog.LevelInfo
 	}
+
 	switch strings.ToLower(level) {
 	case "debug":
 		lvl = slog.LevelDebug
@@ -32,6 +42,7 @@ func New(env, level string, w io.Writer) *slog.Logger {
 	case "error":
 		lvl = slog.LevelError
 	}
+
 	opts := &slog.HandlerOptions{
 		Level: lvl,
 		ReplaceAttr: func(_ []string, a slog.Attr) slog.Attr {
@@ -41,8 +52,15 @@ func New(env, level string, w io.Writer) *slog.Logger {
 			return a
 		},
 	}
+
 	if env == "production" {
 		return slog.New(slog.NewJSONHandler(w, opts))
 	}
-	return slog.New(slog.NewTextHandler(w, opts))
+
+	return slog.New(tint.NewTextHandler(w, &tint.Options{
+		Level:       lvl,
+		TimeFormat:  time.TimeOnly,
+		AddSource:   true,
+		ReplaceAttr: opts.ReplaceAttr,
+	}))
 }

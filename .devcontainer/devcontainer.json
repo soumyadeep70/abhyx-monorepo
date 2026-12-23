@@ -9,9 +9,16 @@
       "extensions": [
         "ms-azuretools.vscode-containers",
         "tombi-toml.tombi",
-        "golang.go"
+        "golang.go",
+        "oxc.oxc-vscode",
+        "bradlc.vscode-tailwindcss",
+        "formulahendry.auto-close-tag",
+        "usernamehw.errorlens",
+        "mikestead.dotenv",
+        "yoavbls.pretty-ts-errors",
+        "TypeScriptTeam.native-preview"
       ]
     }
   },
-  "postCreateCommand": "mise --version"
+  "postCreateCommand": "mise --version && mise trust && mise install"
 }

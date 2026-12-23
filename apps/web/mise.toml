@@ -1,0 +1,26 @@
+[tasks.dev]
+description = "Start Vite development server"
+run = "pnpm dev"
+
+[tasks.build]
+description = "Build TypeScript and Vite application"
+run = "pnpm build"
+
+[tasks.preview]
+description = "Preview production build"
+run = "pnpm preview"
+
+[tasks.check]
+description = "Run typecheck, lint and formatting checks"
+run = [
+  "pnpm typecheck",
+  "pnpm lint",
+  "pnpm fmt:check",
+]
+
+[tasks.fix]
+description = "Fix lint and formatting issues"
+run = [
+  "pnpm lint:fix",
+  "pnpm fmt",
+]

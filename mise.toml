@@ -3,6 +3,8 @@ monorepo_root = true
 [monorepo]
 config_roots = ["apps/*"]
 
+lockfile = true
+
 [env]
 CGO_ENABLED = 1
 
@@ -14,3 +16,8 @@ go = "1.27"
 "go:honnef.co/go/tools/cmd/staticcheck" = "latest"
 "go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint" = "latest"
 "go:github.com/fatih/gomodifytags" = "latest"
+node = "24"
+pnpm = "12"
+
+[hooks]
+postinstall = "cd apps/web && pnpm install"

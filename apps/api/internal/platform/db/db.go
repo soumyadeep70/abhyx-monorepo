@@ -175,7 +175,8 @@ func (t *slowQueryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, _ pgx.
 		return
 	}
 	if d := time.Since(td.start); d > t.threshold {
-		t.log.Warn("slow query", "duration_ms", d.Milliseconds(), "sql", td.sql)
+		t.log.Warn("slow query", "duration_ms", d.Milliseconds())
+		t.log.Debug("slow query SQL\n" + td.sql)
 	}
 }
 
